@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KAMP - KICMR 2026 Automation & Management Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Local CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <div class="logo-text">
+                    <h1>KAMP 2026</h1>
+                    <span>Conference Automation</span>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="database">
+                    <i class="fa-solid fa-users-gear"></i>
+                    <span>Presenters DB</span>
+                    <span class="badge" id="badge-total-count">0</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="email-studio">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                    <span>Manual Email (Backup)</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="certificate-hub">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Certificate Hub</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="scheduler">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Session Planner</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="footer-org">
+                    <p>Organized by</p>
+                    <strong>KASBIT ORIC</strong>
+                </div>
+                <div class="footer-conf">
+                    <span>10th KICMR 2026</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="header">
+                <div class="header-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="global-search" placeholder="Search presenters, papers, tracks...">
+                </div>
+                <div class="header-actions">
+                    <div class="date-widget">
+                        <i class="fa-solid fa-calendar"></i>
+                        <span id="current-date">June 1, 2026</span>
+                    </div>
+                    <div class="cloud-url-wrapper" style="display: flex; align-items: center; gap: 8px;">
+                        <input type="text" id="cloud-sync-url" class="form-control form-control-small" placeholder="Paste Google Web App URL..." style="width: 200px; background-color: var(--bg-sidebar); border-color: var(--border-color);">
+                    </div>
+                    <button class="btn btn-primary" id="btn-sync-trigger-btn">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        <span>Sync Google Sheet</span>
+                    </button>
+                    <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                </div>
+            </header>
+
+            <!-- Dynamic Tab Content Workspace -->
+            <div class="workspace-viewport">
+                
+                <!-- TAB: DASHBOARD -->
+                <section class="tab-pane active" id="tab-dashboard">
+                    <div class="welcome-banner">
+                        <div class="welcome-text">
+                            <h2>KICMR 2026 Executive Overview</h2>
+                            <p>Track registration deadlines, review progress, and coordinate tasks leading to the 10th KASBIT International Conference (June 29-30, 2026).</p>
+                        </div>
+                        <div class="phase-indicator">
+                            <span class="indicator-label">CURRENT PHASE</span>
+                            <div class="indicator-badge active-phase">Phase 1: Registration</div>
+                        </div>
+                    </div>
+
+                    <!-- Metrics Grid -->
+                    <div class="metrics-grid" style="grid-template-columns: repeat(5, 1fr);">
+                        <div class="metric-card">
+                            <div class="metric-icon val-indigo"><i class="fa-solid fa-user-plus"></i></div>
+                            <div class="metric-details">
+                                <span class="metric-label">Total Submissions</span>
+                                <h3 class="metric-value" id="metric-registered">0</h3>
+                                <span class="metric-sub">Synced registrations</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon val-rose" style="background-color: hsla(350, 89%, 60%, 0.15); color: var(--color-rose);"><i class="fa-solid fa-ban"></i></div>
+                            <div class="metric-details">
+                                <span class="metric-label">Desk Rejected</span>
+                                <h3 class="metric-value" id="metric-desk-rejected" style="color: var(--color-rose);">0</h3>
+                                <span class="metric-sub">Stage 1 Filtered</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon val-amber"><i class="fa-solid fa-file-signature"></i></div>
+                            <div class="metric-details">
+                                <span class="metric-label">Papers Received</span>
+                                <h3 class="metric-value" id="metric-papers">0</h3>
+                                <span class="metric-sub" id="metric-papers-pct">0% of accepted</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon val-purple"><i class="fa-solid fa-file-powerpoint"></i></div>
+                            <div class="metric-details">
+                                <span class="metric-label">PPT Slides</span>
+                                <h3 class="metric-value" id="metric-slides">0</h3>
+                                <span class="metric-sub" id="metric-slides-pct">0% of authors</span>
+                            </div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-icon val-emerald"><i class="fa-solid fa-circle-check"></i></div>
+                            <div class="metric-details">
+                                <span class="metric-label">Sessions Completed</span>
+                                <h3 class="metric-value" id="metric-presented">0</h3>
+                                <span class="metric-sub">Certificates ready</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Layout: Visual Timeline and Interactive Tasks -->
+                    <div class="dashboard-layout">
+                        <!-- Timeline Timeline Widget -->
+                        <div class="panel-card timeline-panel">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-hourglass-half"></i> Interactive Timeline & Deadlines</h3>
+                                <span class="badge" id="countdown-days">30 Days Left</span>
+                            </div>
+                            <div class="timeline-container">
+                                <div class="timeline-step passed">
+                                    <div class="timeline-icon"><i class="fa-solid fa-play"></i></div>
+                                    <div class="timeline-content">
+                                        <h4>Initial Registration Launch</h4>
+                                        <p>Form Advertised & Responses Open</p>
+                                        <span class="timeline-date">Open Now</span>
+                                    </div>
+                                </div>
+                                <div class="timeline-step current">
+                                    <div class="timeline-icon"><i class="fa-solid fa-hourglass"></i></div>
+                                    <div class="timeline-content">
+                                        <h4>Registration Close & Review</h4>
+                                        <p>Review submittals & classify papers</p>
+                                        <span class="timeline-date">Due June 12 - 15</span>
+                                    </div>
+                                    <span class="countdown-sub" id="time-to-registration">16 days left</span>
+                                </div>
+                                <div class="timeline-step">
+                                    <div class="timeline-icon"><i class="fa-solid fa-envelope"></i></div>
+                                    <div class="timeline-content">
+                                        <h4>Tentative Acceptance & Feedback</h4>
+                                        <p>Email presenters confirmations & upload links</p>
+                                        <span class="timeline-date">June 12 - 15</span>
+                                    </div>
+                                </div>
+                                <div class="timeline-step">
+                                    <div class="timeline-icon"><i class="fa-solid fa-file-arrow-up"></i></div>
+                                    <div class="timeline-content">
+                                        <h4>Full Paper Submission Deadline</h4>
+                                        <p>Enforce paper revisions and file collections</p>
+                                        <span class="timeline-date">Due June 20</span>
+                                    </div>
+                                </div>
+                                <div class="timeline-step">
+                                    <div class="timeline-icon"><i class="fa-solid fa-display"></i></div>
+                                    <div class="timeline-content">
+                                        <h4>Slides (PPT) Submission Deadline</h4>
+                                        <p>Pre-load and verify presentations & links</p>
+                                        <span class="timeline-date">Due June 25</span>
+                                    </div>
+                                </div>
+                                <div class="timeline-step">
+                                    <div class="timeline-icon"><i class="fa-solid fa-microphone"></i></div>
+                                    <div class="timeline-content">
+                                        <h4>KICMR 2026 Conference Days</h4>
+                                        <p>Event presentations (Karachi & Online tracks)</p>
+                                        <span class="timeline-date">June 29 & 30, 2026</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Tasks Panel -->
+                        <div class="panel-card tasks-panel">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-list-check"></i> Administrative Tasks Checklist</h3>
+                                <span class="badge badge-accent">Auto-tracked</span>
+                            </div>
+                            <div class="task-list">
+                                <div class="task-item completed" id="task-import-check">
+                                    <div class="task-checkbox"><i class="fa-solid fa-circle-check"></i></div>
+                                    <div class="task-text">
+                                        <h4>Sync Google Form responses</h4>
+                                        <p>Import initial 11 registrations from Google Sheet.</p>
+                                    </div>
+                                </div>
+                                <div class="task-item" id="task-review-check">
+                                    <div class="task-checkbox"><i class="fa-regular fa-circle"></i></div>
+                                    <div class="task-text">
+                                        <h4>Review & Select Acceptances</h4>
+                                        <p>Approve papers and assign Tracks (Physical / Online).</p>
+                                    </div>
+                                </div>
+                                <div class="task-item" id="task-acceptance-emails">
+                                    <div class="task-checkbox"><i class="fa-regular fa-circle"></i></div>
+                                    <div class="task-text">
+                                        <h4>Email Tentative Acceptances</h4>
+                                        <p>Bulk-mail KICMR tentative acceptance notifications (June 12-15).</p>
+                                    </div>
+                                </div>
+                                <div class="task-item" id="task-full-paper-check">
+                                    <div class="task-checkbox"><i class="fa-regular fa-circle"></i></div>
+                                    <div class="task-text">
+                                        <h4>Collect Full Papers</h4>
+                                        <p>Track uploads and trigger reminders by June 20.</p>
+                                    </div>
+                                </div>
+                                <div class="task-item" id="task-slides-check">
+                                    <div class="task-checkbox"><i class="fa-regular fa-circle"></i></div>
+                                    <div class="task-text">
+                                        <h4>Collect PPT Presentation Slides</h4>
+                                        <p>Receive presentations and pre-load files by June 25.</p>
+                                    </div>
+                                </div>
+                                <div class="task-item" id="task-schedule-dispatch">
+                                    <div class="task-checkbox"><i class="fa-regular fa-circle"></i></div>
+                                    <div class="task-text">
+                                        <h4>Schedule Sessions & Distribute Zoom Links</h4>
+                                        <p>Assign slots and mail details to online/physical speakers.</p>
+                                    </div>
+                                </div>
+                                <div class="task-item" id="task-certificates">
+                                    <div class="task-checkbox"><i class="fa-regular fa-circle"></i></div>
+                                    <div class="task-text">
+                                        <h4>Issue Presentation Certificates</h4>
+                                        <p>Batch generate and email PDFs post-event.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: DATABASE / PRESENTER DIRECTORY -->
+                <section class="tab-pane" id="tab-database">
+                    <div class="panel-card full-viewport-panel">
+                        <div class="panel-toolbar">
+                            <div class="toolbar-left">
+                                <div class="search-wrapper">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="db-search" placeholder="Filter presenters, titles, institutions...">
+                                </div>
+                                <div class="select-wrapper">
+                                    <select id="filter-status">
+                                        <option value="all">All Statuses</option>
+                                        <option value="Registered">Registered (Reviewing)</option>
+                                        <option value="Accepted">Tentatively Accepted</option>
+                                        <option value="Paper Submitted">Full Paper Submitted</option>
+                                        <option value="Slides Submitted">PPT Slides Submitted</option>
+                                        <option value="Presented">Presented (Complete)</option>
+                                        <option value="Rejected">Rejected</option>
+                                    </select>
+                                </div>
+                                <div class="select-wrapper">
+                                    <select id="filter-preference">
+                                        <option value="all">All Modes</option>
+                                        <option value="Physical">Physical (Karachi)</option>
+                                        <option value="Online">Online Presentation</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="toolbar-right">
+                                <button class="btn btn-accent" id="btn-download-csv">
+                                    <i class="fa-solid fa-file-csv"></i> Download Excel/CSV
+                                </button>
+                                <button class="btn btn-secondary" id="btn-add-presenter">
+                                    <i class="fa-solid fa-user-plus"></i> Add Presenter
+                                </button>
+                                <button class="btn btn-primary" id="btn-export-db">
+                                    <i class="fa-solid fa-file-export"></i> Export JSON
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Presenters Table -->
+                        <div class="table-container">
+                            <table class="presenters-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;"><input type="checkbox" id="check-select-all"></th>
+                                        <th>Presenter Details</th>
+                                        <th>Affiliation & Track</th>
+                                        <th>Paper Title</th>
+                                        <th>Presentation Mode</th>
+                                        <th>Reference</th>
+                                        <th>Status</th>
+                                        <th style="width: 120px; text-align: center;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="presenters-list-body">
+                                    <!-- Populated dynamically via JS -->
+                                    <tr class="empty-state-row">
+                                        <td colspan="7">
+                                            <div class="empty-state">
+                                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                                                <h3>No registrations imported yet</h3>
+                                                <p>To populate your database, export responses from your Google Sheet as a **CSV file** and click "Sync Google Sheet" in the header to load them.</p>
+                                                <label for="csv-file-input-empty" class="btn btn-primary">
+                                                    <i class="fa-solid fa-file-csv"></i> Select CSV File
+                                                </label>
+                                                <input type="file" id="csv-file-input-empty" accept=".csv" style="display: none;">
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="panel-footer">
+                            <span class="table-summary" id="table-entries-count">Showing 0 of 0 entries</span>
+                            <div class="batch-actions-panel" id="batch-actions-panel" style="display: none;">
+                                <span class="batch-count" id="batch-selected-count">0 items selected</span>
+                                <div class="batch-btn-group">
+                                    <button class="btn btn-small btn-secondary" id="btn-batch-status">
+                                        <i class="fa-solid fa-pen"></i> Update Status
+                                    </button>
+                                    <button class="btn btn-small btn-accent" id="btn-batch-email">
+                                        <i class="fa-solid fa-envelope"></i> Send Email
+                                    </button>
+                                    <button class="btn btn-small btn-primary" id="btn-batch-cert">
+                                        <i class="fa-solid fa-award"></i> Generate Certificates
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: EMAIL STUDIO -->
+                <section class="tab-pane" id="tab-email-studio">
+                    <div class="studio-layout">
+                        <!-- Left Pane: Templates and Editing -->
+                        <div class="panel-card studio-editor">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-envelope-open-text"></i> Manual Email Compiler (Backup)</h3>
+                            </div>
+                            <div class="form-group">
+                                <label for="email-template-selector">Select Email Event</label>
+                                <select id="email-template-selector" class="form-control">
+                                    <option value="acceptance">Phase 2: Tentative Acceptance Notification</option>
+                                    <option value="rejection">Phase 2: Registration Rejection / Declinature</option>
+                                    <option value="paper_reminder">Phase 3: Full Paper Submission Reminder</option>
+                                    <option value="ppt_reminder">Phase 4: PPT Presentation Slides Reminder</option>
+                                    <option value="scheduler">Phase 4: Session Schedule & Access Details</option>
+                                    <option value="certificate">Phase 5: Presentation Certificate & Thank You</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="email-subject-input">Subject Line</label>
+                                <input type="text" id="email-subject-input" class="form-control font-semibold" value="">
+                            </div>
+
+                            <div class="form-group flex-fill">
+                                <div class="label-with-hint">
+                                    <label for="email-body-input">Email Body Template (HTML Supported)</label>
+                                    <span class="input-hint">Use <code>{{Name}}</code>, <code>{{Salutation}}</code>, <code>{{PaperTitle}}</code>, <code>{{Track}}</code>, <code>{{Preference}}</code>, <code>{{Room}}</code>, <code>{{Time}}</code></span>
+                                </div>
+                                <textarea id="email-body-input" class="form-control code-font email-text-area"></textarea>
+                            </div>
+
+                            <div class="editor-actions">
+                                <button class="btn btn-secondary" id="btn-reset-template">
+                                    <i class="fa-solid fa-arrow-rotate-left"></i> Reset Defaults
+                                </button>
+                                <button class="btn btn-primary" id="btn-save-template">
+                                    <i class="fa-solid fa-floppy-disk"></i> Save Template
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Pane: Recipient Selection & Preview -->
+                        <div class="panel-card studio-preview">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-eye"></i> Live Interactive Preview</h3>
+                                <div class="recipient-selector-wrapper">
+                                    <label for="preview-recipient">Previewing Participant:</label>
+                                    <select id="preview-recipient" class="form-control form-control-small">
+                                        <!-- Populated dynamically with presenters -->
+                                        <option value="">No records available</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="email-preview-container">
+                                <div class="preview-header">
+                                    <div><strong>To:</strong> <span id="preview-to-email">recipient@kasbit.edu.pk</span></div>
+                                    <div><strong>Subject:</strong> <span id="preview-subject-line">Email Subject Preview</span></div>
+                                </div>
+                                <div class="preview-body" id="preview-body-content">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+
+                            <div class="dispatch-center">
+                                <h4>Ready to Send?</h4>
+                                <p>Select your dispatch engine. Local mailer opens Outlook/Gmail on your desktop. Bulk python generates an email queue file.</p>
+                                <div class="dispatch-buttons">
+                                    <a href="#" class="btn btn-secondary" id="btn-trigger-mailto" target="_blank">
+                                        <i class="fa-solid fa-paper-plane"></i> Send via Local Mailer
+                                    </a>
+                                    <button class="btn btn-accent" id="btn-view-draft">
+                                        <i class="fa-solid fa-envelope-open"></i> View Email Draft
+                                    </button>
+                                    <button class="btn btn-primary" id="btn-export-python-queue">
+                                        <i class="fa-solid fa-file-code"></i> Export Python Mail Queue
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: CERTIFICATE HUB -->
+                <section class="tab-pane" id="tab-certificate-hub">
+                    <div class="certificate-layout">
+                        <!-- Left Pane: Settings & Designer -->
+                        <div class="panel-card certificate-settings">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-sliders"></i> Certificate Settings</h3>
+                            </div>
+                            <div class="form-group">
+                                <label for="cert-theme">Certificate Style</label>
+                                <select id="cert-theme" class="form-control">
+                                    <option value="navy-gold">Executive Navy & Royal Gold (Premium)</option>
+                                    <option value="classic-ivory">Classic Academic Ivory & Burgundy</option>
+                                    <option value="emerald-modern">Modern Emerald Teal & Gold</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="cert-signatory">Signatory 1 Name (e.g. Director ORIC)</label>
+                                <input type="text" id="cert-signatory" class="form-control" value="Dr. Tariq Khan">
+                            </div>
+                            <div class="form-group">
+                                <label for="cert-signatory-title">Signatory 1 Title</label>
+                                <input type="text" id="cert-signatory-title" class="form-control" value="Director ORIC, KASBIT">
+                            </div>
+                            <div class="form-group">
+                                <label for="cert-date">Date of Presentation</label>
+                                <input type="text" id="cert-date" class="form-control" value="June 29-30, 2026">
+                            </div>
+
+                            <div class="batch-cert-section">
+                                <h4>Bulk Certificate Generator</h4>
+                                <p>Select multiple presenters in the "Presenters DB" tab, mark them as **Presented**, then trigger the generation here. Only records with status **"Presented"** or **"Certificate Sent"** are eligible.</p>
+                                <div class="batch-cert-stats">
+                                    <div class="stat-row">
+                                        <span>Total "Presented" Eligible:</span>
+                                        <strong id="eligible-cert-count">0</strong>
+                                    </div>
+                                    <div class="stat-row">
+                                        <span>Certificates Already Issued:</span>
+                                        <strong id="issued-cert-count">0</strong>
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary btn-block" id="btn-batch-generate-certs">
+                                    <i class="fa-solid fa-arrows-to-dot"></i> Generate & Zip All Eligible Certificates
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Pane: Live Visual Renderer -->
+                        <div class="panel-card certificate-canvas-panel">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-images"></i> Certificate Visual Editor</h3>
+                                <div class="canvas-actions">
+                                    <button class="btn btn-secondary btn-small" id="btn-preview-cert-recipient">
+                                        <i class="fa-solid fa-shuffle"></i> Swap Preview Name
+                                    </button>
+                                    <button class="btn btn-primary btn-small" id="btn-download-single-pdf">
+                                        <i class="fa-solid fa-file-pdf"></i> Download PDF
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Certificate Canvas Viewport -->
+                            <div class="cert-viewport">
+                                <canvas id="certificate-canvas" width="1050" height="742"></canvas>
+                            </div>
+                            <div class="cert-viewport-hint">
+                                <p><i class="fa-solid fa-info-circle"></i> The high-definition certificate is rendered inside a standard 300 DPI layout. Font sizes and proportions auto-scale to fit presenter names and long paper titles beautifully.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: SESSION PLANNER -->
+                <section class="tab-pane" id="tab-scheduler">
+                    <div class="scheduler-layout">
+                        <!-- Left Panel: Unscheduled Presenters -->
+                        <div class="panel-card unscheduled-panel">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-users"></i> Unscheduled Presenters</h3>
+                                <span class="badge" id="unscheduled-count">0 Remaining</span>
+                            </div>
+                            <div class="unscheduled-list" id="unscheduled-presenters-list">
+                                <!-- Populated dynamically -->
+                                <div class="empty-scheduler-state">
+                                    <p>All accepted presenters have been successfully slotted into session tracks.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Schedule Grid -->
+                        <div class="panel-card scheduler-grid-panel">
+                            <div class="panel-header">
+                                <h3><i class="fa-solid fa-network-wired"></i> Conference Tracks & Slots Coordinator</h3>
+                                <div class="grid-actions">
+                                    <button class="btn btn-secondary btn-small" id="btn-add-session">
+                                        <i class="fa-solid fa-plus"></i> Add Session Slot
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Session Slot Subtabs -->
+                            <div class="scheduler-subtabs" id="scheduler-subtabs-bar" style="display: flex; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border-color); margin-bottom: 15px; background: rgba(255,255,255,0.02); border-radius: 8px 8px 0 0; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch;">
+                                <!-- Dynamically loaded from app.js based on session slots -->
+                            </div>
+
+                            <div class="schedule-matrix" id="schedule-matrix-container" style="padding: 0 16px 16px 16px;">
+                                <!-- Dynamic Tracks Grid -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: GOOGLE SHEET CSV COLUMN MAPPER -->
+    <div class="modal-backdrop" id="modal-csv-mapper" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-file-csv"></i> Map CSV Headers</h2>
+                <button class="btn-close-modal" id="btn-close-mapper"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>We found columns in your uploaded CSV. To ensure KICMR automation works seamlessly, map each form field to its corresponding column from your Google Sheet.</p>
+                <div class="mapper-grid" id="mapper-fields-container">
+                    <!-- Loaded dynamically during import -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-mapping">Cancel</button>
+                <button class="btn btn-primary" id="btn-complete-mapping">Apply Data & Sync</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD/EDIT PRESENTER -->
+    <div class="modal-backdrop" id="modal-presenter-form" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="presenter-modal-title"><i class="fa-solid fa-user-edit"></i> Edit Presenter Details</h2>
+                <button class="btn-close-modal" id="btn-close-presenter-form"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="presenter-edit-form">
+                    <input type="hidden" id="edit-id">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="edit-salutation">Salutation</label>
+                            <select id="edit-salutation" class="form-control">
+                                <option value="Mr.">Mr.</option>
+                                <option value="Ms.">Ms.</option>
+                                <option value="Dr.">Dr.</option>
+                                <option value="Prof.">Prof.</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-name">Full Name</label>
+                            <input type="text" id="edit-name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="edit-email">Email Address</label>
+                            <input type="email" id="edit-email" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-phone">Contact Number</label>
+                            <input type="text" id="edit-phone" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-affiliation">Institution / Organization</label>
+                        <input type="text" id="edit-affiliation" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-paper-title">Paper Title</label>
+                        <input type="text" id="edit-paper-title" class="form-control" required>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="edit-track">Subject Track / Discipline</label>
+                            <input type="text" id="edit-track" class="form-control" placeholder="e.g. Management Sciences">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-preference">Presentation Mode</label>
+                            <select id="edit-preference" class="form-control">
+                                <option value="Physical">Physical (Karachi)</option>
+                                <option value="Online">Online Presentation</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="edit-reference">Referral Reference / Source</label>
+                            <input type="text" id="edit-reference" class="form-control" placeholder="e.g. Email, WhatsApp, Facebook">
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-status">Submission/Conference Status</label>
+                            <select id="edit-status" class="form-control">
+                                <option value="Registered">Registered (Under Review)</option>
+                                <option value="Accepted">Tentatively Accepted</option>
+                                <option value="Paper Submitted">Full Paper Submitted</option>
+                                <option value="Slides Submitted">PPT Slides Submitted</option>
+                                <option value="Presented">Presented (Complete)</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-presenter-form">Cancel</button>
+                <button class="btn btn-primary" id="btn-save-presenter-form">Save Presenter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BATCH STATUS UPDATE -->
+    <div class="modal-backdrop" id="modal-batch-status" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-pen-nib"></i> Batch Update Status</h2>
+                <button class="btn-close-modal" id="btn-close-batch-status"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Select the new status to apply to all <strong id="batch-status-target-count">0</strong> selected presenters:</p>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label for="batch-status-select">Select New Status</label>
+                    <select id="batch-status-select" class="form-control">
+                        <option value="Registered">Registered (Under Review)</option>
+                        <option value="Accepted">Tentatively Accepted</option>
+                        <option value="Paper Submitted">Full Paper Submitted</option>
+                        <option value="Slides Submitted">PPT Slides Submitted</option>
+                        <option value="Presented">Presented (Complete)</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-batch-status">Cancel</button>
+                <button class="btn btn-primary" id="btn-apply-batch-status">Update Selected</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EMAIL DRAFT VIEWER -->
+    <div class="modal-backdrop" id="modal-draft-viewer" style="display: none;">
+        <div class="modal-card" style="width: 650px;">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-envelope"></i> Compiled Email Draft</h2>
+                <button class="btn-close-modal" id="btn-close-draft-viewer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px; color: var(--text-secondary); font-size: 12px;">This draft has been fully compiled with the recipient's details. You can copy each field and paste it directly into your webmail (Gmail/O365) to send.</p>
+                <div class="form-group">
+                    <label>To (Recipient Email)</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="draft-to-input" class="form-control" style="flex-grow: 1;" readonly>
+                        <button class="btn btn-secondary btn-small" id="btn-copy-draft-to"><i class="fa-solid fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Subject Line</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="draft-subject-input" class="form-control" style="flex-grow: 1;" readonly>
+                        <button class="btn btn-secondary btn-small" id="btn-copy-draft-subject"><i class="fa-solid fa-copy"></i> Copy</button>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Email Body (Formatted Copy / Paste)</label>
+                    <textarea id="draft-body-textarea" class="form-control font-semibold" style="height: 220px; resize: none; font-family: var(--font-body);" readonly></textarea>
+                    <button class="btn btn-primary btn-block" id="btn-copy-draft-body" style="margin-top: 10px;">
+                        <i class="fa-solid fa-copy"></i> Copy Email Body Content
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-close-draft-viewer-footer">Close Draft</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
